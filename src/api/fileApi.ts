@@ -33,9 +33,16 @@ export interface FileSummaryResponse {
   summary: string;
 }
 
-export interface TriggerClassificationResponse {
-  message: string;
+export interface AiClassifiedError {
+  id: string | null;
+  error: string;
+  amount: number;
+  customer_id: string;
+  category: string;
+  severity: string;
 }
+
+export type TriggerClassificationResponse = AiClassifiedError[];
 
 export interface ErrorItem {
   id: string;
@@ -44,6 +51,7 @@ export interface ErrorItem {
   rawData?: any;
   isAiClassified?: boolean;
   aiClassification?: string;
+  severity?: string;
 }
 
 export interface GetFileErrorsResponse {
@@ -84,12 +92,11 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     try {
       const parsedBody = JSON.parse(body);
       if (parsedBody && parsedBody.message) {
-        errorMessage = Array.isArray(parsedBody.message) 
-          ? parsedBody.message.join(', ') 
+        errorMessage = Array.isArray(parsedBody.message)
+          ? parsedBody.message.join(', ')
           : parsedBody.message;
       }
     } catch {
-      // Ignore JSON parse error, use fallback message
     }
     throw new ApiError(res.status, errorMessage);
   }
