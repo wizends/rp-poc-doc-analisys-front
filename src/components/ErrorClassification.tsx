@@ -50,7 +50,37 @@ export default function ErrorClassification({ fileId }: ErrorClassificationProps
               </svg>
               Clasificación completada
             </div>
-            <p className="result-text">{result}</p>
+            
+            <div className="table-responsive" style={{ marginTop: '1rem' }}>
+              <table className="table-errors" style={{ fontSize: '0.8rem' }}>
+                <thead>
+                  <tr>
+                    <th>Error Detectado</th>
+                    <th>ID Cliente</th>
+                    <th>Categoría</th>
+                    <th>Severidad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.map((item, index) => (
+                    <tr key={index}>
+                      <td style={{ color: 'var(--color-text)' }}>{item.error}</td>
+                      <td>{item.customer_id}</td>
+                      <td>
+                        <span style={{ fontSize: '0.7rem', padding: '2px 6px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px' }}>
+                          {item.category}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`severity-badge severity-${item.severity}`}>
+                          {item.severity}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

@@ -73,7 +73,22 @@ export default function ErrorsModal({ fileId, onClose }: ErrorsModalProps) {
                   {errors.map((error) => (
                     <tr key={error.id}>
                       <td><span className="error-row-number">{error.rowNumber}</span></td>
-                      <td className="error-msg-text">{error.message}</td>
+                      <td className="error-msg-text">
+                        <div>{error.message}</div>
+                        {error.isAiClassified && (
+                          <div className="ai-badge" title={`Analizado con IA: ${error.aiClassification || 'General'}`}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            IA Analizado
+                            {error.severity && (
+                              <span className={`severity-badge severity-${error.severity}`}>
+                                {error.severity}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
                       <td>
                         {error.rawData && typeof error.rawData === 'object' ? (
                           <pre className="error-raw-data">
