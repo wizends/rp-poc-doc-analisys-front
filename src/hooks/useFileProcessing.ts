@@ -28,6 +28,7 @@ export interface UseFileProcessingReturn {
 
   // Actions
   handleFileSelected: (file: File) => void;
+  loadExistingFile: (fId: string, status: string, name: string) => void;
   handleReset: () => void;
   clearError: () => void;
 }
@@ -123,6 +124,33 @@ export function useFileProcessing(): UseFileProcessingReturn {
     }
   }, []);
 
+  const loadExistingFile = useCallback(async (fId: string, status: string, name: string) => {
+    if (eventSourceRef.current) eventSourceRef.current.close();
+    setFileId(fId);
+    setFileName(name);
+    setUploadPhase('done');
+    setCurrentChunk(0);
+    setTotalChunks(0);
+    setError('');
+
+    if (status === 'COMPLETED') {
+      try {
+        setProcessingStatus('polling');
+        setStep('processing');
+        const res = await getSummary(fId);
+        setSummaryText(res.summary);
+        setProcessingStatus('ready');
+        setStep('summary');
+      } catch (err) {
+        setError('Error al cargar el resumen del archivo.');
+        setStep('upload');
+      }
+    } else {
+      setStep('processing');
+      startListeningToProgress(fId);
+    }
+  }, []);
+
   const handleReset = useCallback(() => {
     if (eventSourceRef.current) eventSourceRef.current.close();
     setStep('upload');
@@ -153,6 +181,7 @@ export function useFileProcessing(): UseFileProcessingReturn {
     summaryText,
     error,
     handleFileSelected,
+    loadExistingFile,
     handleReset,
     clearError,
   };

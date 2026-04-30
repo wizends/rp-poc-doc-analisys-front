@@ -37,6 +37,32 @@ export interface TriggerClassificationResponse {
   message: string;
 }
 
+export interface ErrorItem {
+  id: string;
+  rowNumber: number;
+  message: string;
+  rawData?: any;
+  isAiClassified?: boolean;
+  aiClassification?: string;
+}
+
+export interface GetFileErrorsResponse {
+  errors: ErrorItem[];
+}
+
+export interface FileListItem {
+  id: string;
+  filename: string;
+  status: string;
+  processedRecords: number;
+  totalRecords: number;
+  createdAt: string;
+}
+
+export interface ListFilesResponse {
+  files: FileListItem[];
+}
+
 export class ApiError extends Error {
   public readonly status: number;
 
@@ -100,9 +126,19 @@ export function classifyErrors(fileId: string): Promise<TriggerClassificationRes
   });
 }
 
+export function getFileErrors(fileId: string): Promise<GetFileErrorsResponse> {
+  return request<GetFileErrorsResponse>(`${BASE_URL}/${fileId}/errors`);
+}
+
+export function listFiles(): Promise<ListFilesResponse> {
+  return request<ListFilesResponse>(BASE_URL);
+}
+
 // --- Chunking utility ---
 
-const CHUNK_SIZE = 512 * 1024; // 512 KB
+// CHUNK_SIZE debe ser un múltiplo de 3 para que los chunks en Base64 se puedan concatenar directamente en el backend
+// sin que se generen caracteres de padding (=) en el medio de la cadena, lo cual corrompería el archivo.
+const CHUNK_SIZE = Math.floor((512 * 1024) / 3) * 3; // ~512 KB y múltiplo de 3
 
 export function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);

@@ -4,6 +4,7 @@ import UploadProgress from './components/UploadProgress';
 import ProcessingStatus from './components/ProcessingStatus';
 import SummaryPanel from './components/SummaryPanel';
 import ErrorClassification from './components/ErrorClassification';
+import FileList from './components/FileList';
 import { useFileProcessing } from './hooks/useFileProcessing';
 import './App.css';
 
@@ -21,6 +22,7 @@ function App() {
     summaryText,
     error,
     handleFileSelected,
+    loadExistingFile,
     handleReset,
     clearError,
   } = useFileProcessing();
@@ -49,6 +51,10 @@ function App() {
             onFileSelected={handleFileSelected}
             disabled={step !== 'upload'}
           />
+
+          {step === 'upload' && (
+            <FileList onFileSelect={loadExistingFile} />
+          )}
 
           {/* Step 2: Upload Progress */}
           {(step === 'uploading' || step === 'processing') && (
