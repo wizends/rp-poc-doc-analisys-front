@@ -23,7 +23,9 @@ export default function SummaryPanel({ summary, fileId }: SummaryPanelProps) {
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
           </div>
-          <p className="summary-text">{summary}</p>
+          <pre className="summary-text" style={{ whiteSpace: 'pre-wrap', fontFamily: 'monospace', margin: 0 }}>
+            {summary}
+          </pre>
         </div>
       </div>
     </div>
